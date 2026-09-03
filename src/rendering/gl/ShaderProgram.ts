@@ -87,7 +87,7 @@ class ShaderProgram {
     }
   }
 
-  setTime(time: float) {
+  setTime(time: GLfloat) {
     this.use();
     gl.uniform1f(this.unifTime, time);
   }
