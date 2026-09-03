@@ -5,6 +5,14 @@
 </p>
 <p align="center">(source: Ken Perlin)</p>
 
+## Writeup
+- Fragment shader: starry sky shader (modified from Mini Minecraft) using 3D Worley noise to randomly place SDF square stars that shimmer and twinkle over time
+- Vertex shader: Animated cube position over time using sin() and ease in/out interpolation
+- [Live demo](https://www.bran.organic/hw00-intro-base/)
+
+![](./screenshot1.png)
+![](./screenshot2.png)
+
 ## Objective
 - Check that the tools and build configuration we will be using for the class works.
 - Start learning Typescript and WebGL2
