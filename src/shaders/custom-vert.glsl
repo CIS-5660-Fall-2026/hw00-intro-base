@@ -31,7 +31,7 @@ out vec3 fs_Pos;
 const vec4 lightPos = vec4(5, 5, 3, 1); //The position of our virtual light, which is used to compute the shading of
                                         //the geometry in the fragment shader.
 
-// has each vertex oscillating along the vector from it to the origin of the cube
+// has each vertex oscillating along the vector from it to the origin of the cube 
 vec4 modifyPosition(vec4 p)
 {
     vec3 dir = normalize(p.xyz);
