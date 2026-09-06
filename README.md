@@ -1,9 +1,19 @@
 # HW 0: Intro to Javascript and WebGL
 
-<p align="center">
-  <img width="360" height="360" src="https://user-images.githubusercontent.com/1758825/132532354-e3a45402-e484-499e-bfa7-2d73b9f2c946.png">
-</p>
-<p align="center">(source: Ken Perlin)</p>
+[**Live Demo**](https://jingyufu.github.io/hw00-intro-base/) <!-- TODO: confirm this URL once GitHub Pages deploy succeeds -->
+
+## My Submission
+
+This project extends the base code with a custom `Cube` and two shader effects:
+
+- **`Cube` geometry** ([src/geometry/Cube.ts](src/geometry/Cube.ts)): a hand-built cube with 24 vertices (4 per face, not shared across faces) so each face gets a correct, flat face normal instead of smoothed/averaged corner normals.
+- **dat.GUI color control**: a `color` swatch in the GUI panel is wired to the `u_Color` uniform, so you can recolor both the icosphere and the cube live.
+- **Custom fragment shader** ([src/shaders/custom-frag.glsl](src/shaders/custom-frag.glsl)): implements 3D FBM (Fractal Brownian Motion) noise — layering multiple octaves of a hash-based 3D value noise — sampled using each fragment's local-space position, and uses it to modulate the cube's diffuse color into a marbled/mottled pattern.
+- **Custom vertex shader** ([src/shaders/custom-vert.glsl](src/shaders/custom-vert.glsl)): non-uniformly displaces the cube's vertices using `sin`/`cos` of each vertex's position combined with an incrementing `u_Time` uniform (maintained and updated every frame in [src/main.ts](src/main.ts)), producing a slow, gentle "breathing" animation. Each axis uses a different frequency and phase so the motion isn't a uniform pulse.
+
+The icosphere keeps the original Lambert shader for comparison against the cube's custom shader.
+
+![Screenshot of the scene](screenshot.png)
 
 ## Objective
 - Check that the tools and build configuration we will be using for the class works.
