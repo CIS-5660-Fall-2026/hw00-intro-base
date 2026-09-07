@@ -1,4 +1,4 @@
-import {vec4, mat4} from 'gl-matrix';
+import {vec3, vec4, mat4} from 'gl-matrix';
 import Drawable from './Drawable';
 import {gl} from '../../globals';
 
@@ -24,11 +24,17 @@ class ShaderProgram {
   attrPos: number;
   attrNor: number;
   attrCol: number;
+  attrDisplacementNor: number;
 
   unifModel: WebGLUniformLocation;
   unifModelInvTr: WebGLUniformLocation;
   unifViewProj: WebGLUniformLocation;
   unifColor: WebGLUniformLocation;
+  unifTime: WebGLUniformLocation;
+  unifScale: WebGLUniformLocation;
+  unifVertexScale: WebGLUniformLocation;
+  unifToonThresholds: WebGLUniformLocation;
+  unifToonLevels: WebGLUniformLocation;
 
   constructor(shaders: Array<Shader>) {
     this.prog = gl.createProgram();
@@ -44,10 +50,16 @@ class ShaderProgram {
     this.attrPos = gl.getAttribLocation(this.prog, "vs_Pos");
     this.attrNor = gl.getAttribLocation(this.prog, "vs_Nor");
     this.attrCol = gl.getAttribLocation(this.prog, "vs_Col");
+    this.attrDisplacementNor = gl.getAttribLocation(this.prog, "vs_DisplacementNor");
     this.unifModel      = gl.getUniformLocation(this.prog, "u_Model");
     this.unifModelInvTr = gl.getUniformLocation(this.prog, "u_ModelInvTr");
     this.unifViewProj   = gl.getUniformLocation(this.prog, "u_ViewProj");
     this.unifColor      = gl.getUniformLocation(this.prog, "u_Color");
+    this.unifTime       = gl.getUniformLocation(this.prog, "u_Time");
+    this.unifScale      = gl.getUniformLocation(this.prog, "u_Scale");
+    this.unifVertexScale = gl.getUniformLocation(this.prog, "u_VertexScale");
+    this.unifToonThresholds = gl.getUniformLocation(this.prog, "u_ToonThresholds");
+    this.unifToonLevels = gl.getUniformLocation(this.prog, "u_ToonLevels");
   }
 
   use() {
@@ -85,6 +97,41 @@ class ShaderProgram {
     }
   }
 
+  setTime(time: number) {
+    this.use();
+    if (this.unifTime !== null) {
+      gl.uniform1f(this.unifTime, time);
+    }
+  }
+
+  setScale(scale: vec3) {
+    this.use();
+    if (this.unifScale !== null) {
+      gl.uniform3fv(this.unifScale, scale);
+    }
+  }
+
+  setVertexScale(scale: vec3) {
+    this.use();
+    if (this.unifVertexScale !== null) {
+      gl.uniform3fv(this.unifVertexScale, scale);
+    }
+  }
+
+  setToonThresholds(thresholds: vec3) {
+    this.use();
+    if (this.unifToonThresholds !== null) {
+      gl.uniform3fv(this.unifToonThresholds, thresholds);
+    }
+  }
+
+  setToonLevels(levels: vec4) {
+    this.use();
+    if (this.unifToonLevels !== null) {
+      gl.uniform4fv(this.unifToonLevels, levels);
+    }
+  }
+
   draw(d: Drawable) {
     this.use();
 
@@ -98,11 +145,17 @@ class ShaderProgram {
       gl.vertexAttribPointer(this.attrNor, 4, gl.FLOAT, false, 0, 0);
     }
 
+    if (this.attrDisplacementNor != -1 && d.bindDisplacementNor()) {
+      gl.enableVertexAttribArray(this.attrDisplacementNor);
+      gl.vertexAttribPointer(this.attrDisplacementNor, 4, gl.FLOAT, false, 0, 0);
+    }
+
     d.bindIdx();
     gl.drawElements(d.drawMode(), d.elemCount(), gl.UNSIGNED_INT, 0);
 
     if (this.attrPos != -1) gl.disableVertexAttribArray(this.attrPos);
     if (this.attrNor != -1) gl.disableVertexAttribArray(this.attrNor);
+    if (this.attrDisplacementNor != -1) gl.disableVertexAttribArray(this.attrDisplacementNor);
   }
 };
 
