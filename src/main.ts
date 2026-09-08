@@ -11,6 +11,8 @@ import ShaderProgram, {Shader} from './rendering/gl/ShaderProgram';
 
 import lambertVertSource from './shaders/lambert-vert.glsl?raw';
 import lambertFragSource from './shaders/lambert-frag.glsl?raw';
+import perlinVertSource from './shaders/perlin-vert.glsl?raw';
+import perlinFragSource from './shaders/perlin-frag.glsl?raw';
 
 
 // Define an object with application parameters and button callbacks
@@ -21,12 +23,16 @@ const controls = {
   colorR: 255,
   colorG: 0,
   colorB: 0,
+  noiseScale: 2.0,
 };
 
 let icosphere: Icosphere;
 let square: Square;
 let cube: Cube;
 let prevTesselations: number = 5;
+// Incremented once per frame and handed to the noise shader as u_Time, which
+// is what animates the domain warping.
+let time: number = 0;
 
 function loadScene() {
   icosphere = new Icosphere(vec3.fromValues(0, 2, 0), 1, controls.tesselations);
@@ -53,6 +59,7 @@ function main() {
   gui.add(controls, 'colorR', 0, 255).step(1);
   gui.add(controls, 'colorG', 0, 255).step(1);
   gui.add(controls, 'colorB', 0, 255).step(1);
+  gui.add(controls, 'noiseScale', 0.5, 8).step(0.1);
 
   // get canvas and webgl context
   const canvas = <HTMLCanvasElement> document.getElementById('canvas');
@@ -78,6 +85,12 @@ function main() {
     new Shader(gl.FRAGMENT_SHADER, lambertFragSource),
   ]);
 
+  // The custom 3D Perlin noise material (requirement 5)
+  const perlin = new ShaderProgram([
+    new Shader(gl.VERTEX_SHADER, perlinVertSource),
+    new Shader(gl.FRAGMENT_SHADER, perlinFragSource),
+  ]);
+
   // This function will be called every frame
   function tick() {
     camera.update();
@@ -90,12 +103,22 @@ function main() {
       icosphere = new Icosphere(vec3.fromValues(0, 0, 0), 1, prevTesselations);
       icosphere.create();
     }
+    const color = vec4.fromValues(controls.colorR / 255,
+                                  controls.colorG / 255,
+                                  controls.colorB / 255, 1);
+
     renderer.render(camera, lambert, [
       icosphere,
-      cube,
     //   square,
-    ],
-    vec4.fromValues(controls.colorR / 255, controls.colorG / 255, controls.colorB / 255, 1 ));
+    ], color);
+
+    // The cube gets the custom Perlin noise shader.
+    time++;
+    perlin.setTime(time);
+    perlin.setNoiseScale(controls.noiseScale);
+    renderer.render(camera, perlin, [
+      cube,
+    ], color);
     stats.end();
 
     // Tell the browser to call `tick` again whenever it renders a new frame

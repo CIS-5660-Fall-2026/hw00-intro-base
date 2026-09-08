@@ -29,6 +29,8 @@ class ShaderProgram {
   unifModelInvTr: WebGLUniformLocation;
   unifViewProj: WebGLUniformLocation;
   unifColor: WebGLUniformLocation;
+  unifTime: WebGLUniformLocation;
+  unifNoiseScale: WebGLUniformLocation;
 
   constructor(shaders: Array<Shader>) {
     this.prog = gl.createProgram();
@@ -48,6 +50,8 @@ class ShaderProgram {
     this.unifModelInvTr = gl.getUniformLocation(this.prog, "u_ModelInvTr");
     this.unifViewProj   = gl.getUniformLocation(this.prog, "u_ViewProj");
     this.unifColor      = gl.getUniformLocation(this.prog, "u_Color");
+    this.unifTime       = gl.getUniformLocation(this.prog, "u_Time");
+    this.unifNoiseScale = gl.getUniformLocation(this.prog, "u_NoiseScale");
   }
 
   use() {
@@ -82,6 +86,24 @@ class ShaderProgram {
     this.use();
     if (this.unifColor !== -1) {
       gl.uniform4fv(this.unifColor, color);
+    }
+  }
+
+  // The tick counter incremented once per frame in main.ts, used by the noise
+  // shaders to animate. A program that doesn't declare u_Time gets `null` back
+  // from getUniformLocation, and WebGL silently ignores uniform writes to a
+  // null location, so calling this on the Lambert program is a harmless no-op.
+  setTime(t: number) {
+    this.use();
+    if (this.unifTime !== -1) {
+      gl.uniform1f(this.unifTime, t);
+    }
+  }
+
+  setNoiseScale(s: number) {
+    this.use();
+    if (this.unifNoiseScale !== -1) {
+      gl.uniform1f(this.unifNoiseScale, s);
     }
   }
 
