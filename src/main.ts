@@ -1,4 +1,4 @@
-import {vec3} from 'gl-matrix';
+import {vec3, vec4} from 'gl-matrix';
 import Stats from 'stats-js';
 import * as DAT from 'dat.gui';
 import Icosphere from './geometry/Icosphere';
@@ -18,6 +18,9 @@ import lambertFragSource from './shaders/lambert-frag.glsl?raw';
 const controls = {
   tesselations: 5,
   'Load Scene': loadScene, // A function pointer, essentially
+  colorR: 255,
+  colorG: 0,
+  colorB: 0,
 };
 
 let icosphere: Icosphere;
@@ -47,6 +50,9 @@ function main() {
   const gui = new DAT.GUI();
   gui.add(controls, 'tesselations', 0, 8).step(1);
   gui.add(controls, 'Load Scene');
+  gui.add(controls, 'colorR', 0, 255).step(1);
+  gui.add(controls, 'colorG', 0, 255).step(1);
+  gui.add(controls, 'colorB', 0, 255).step(1);
 
   // get canvas and webgl context
   const canvas = <HTMLCanvasElement> document.getElementById('canvas');
@@ -88,7 +94,8 @@ function main() {
       icosphere,
       cube,
     //   square,
-    ]);
+    ],
+    vec4.fromValues(controls.colorR / 255, controls.colorG / 255, controls.colorB / 255, 1 ));
     stats.end();
 
     // Tell the browser to call `tick` again whenever it renders a new frame
