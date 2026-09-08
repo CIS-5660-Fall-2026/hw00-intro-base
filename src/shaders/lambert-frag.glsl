@@ -13,12 +13,15 @@ precision highp float;
 
 uniform vec4 u_Color; // The color with which to render this instance of geometry.
 
+uniform float u_Time;  
+
 // These are the interpolated values out of the rasterizer, so you can't know
 // their specific values without knowing the vertices that contributed to them
 in vec4 fs_Nor;
 in vec4 fs_LightVec;
 in vec4 fs_Col;
 in vec4 fs_Pos;
+in float fs_bounce;
 
 out vec4 out_Col; // This is the final output color that you will see on your
                   // screen for the pixel that is currently being processed.
@@ -92,6 +95,19 @@ void main()
     // Material base color (before shading)
         vec4 diffuseColor = u_Color;
 
+        // Normalize bounce amt to 0-1
+        float bounce = fs_bounce * 0.5f;
+
+        // Vary color w/ bounce
+        vec4 color = u_Color;
+        color.rgb = u_Color.rgb * (vec3(bounce) * 0.8f + 0.2f);
+
+        // Create noise mask
+        float noise = fbm3D(fs_Pos.xyz);
+        noise = noise * 0.5 + 0.5; // -1,1 -> 0,1
+        float t = smoothstep(0.45, 0.7, noise);
+        diffuseColor = mix(color, color * 0.5f, t);
+
         // Calculate the diffuse term for Lambert shading
         float diffuseTerm = dot(normalize(fs_Nor), normalize(fs_LightVec));
         // Avoid negative lighting values
@@ -103,12 +119,6 @@ void main()
                                                             //to simulate ambient lighting. This ensures that faces that are not
                                                             //lit by our point light are not completely black.
 
-        vec3 color = diffuseColor.rgb * lightIntensity;
-
-        float noise = fbm3D(fs_Pos.xyz);
-        noise = noise * 0.5 + 0.5; // -1,1 -> 0,1
-        color *= noise;
-
         // Compute final shaded color
-        out_Col = vec4(color, diffuseColor.a);
+        out_Col = vec4(diffuseColor.rgb * lightIntensity, diffuseColor.a);
 }
