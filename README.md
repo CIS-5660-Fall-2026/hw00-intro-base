@@ -1,5 +1,13 @@
 # HW 0: Intro to Javascript and WebGL
 
+Finished all parts. Here is an image for assignment steps 1-4.
+![](lambert.png)
+
+Image of my custom shader's at work (it's just a still image here but it does go up and down). The stuff in my frag shader was heavily influenced by a custom frag shader I made in 460. 
+![](custom.png)
+
+Link to my live demo: https://tomlee03bu.github.io/hw00-intro-base/
+
 <p align="center">
   <img width="360" height="360" src="https://user-images.githubusercontent.com/1758825/132532354-e3a45402-e484-499e-bfa7-2d73b9f2c946.png">
 </p>
