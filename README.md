@@ -2,9 +2,12 @@
 
 Charlie's Screenshots
 
+Added cube, color controls, custom animated worley noise, and custom perlin mesh deformation.
 ![](red.png)
 
 ![](green.png)
+
+https://charwanggg.github.io/hw00-intro-base/ 
 
 
 <p align="center">
