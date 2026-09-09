@@ -1,9 +1,115 @@
 # HW 0: Intro to Javascript and WebGL
 
-<p align="center">
-  <img width="360" height="360" src="https://user-images.githubusercontent.com/1758825/132532354-e3a45402-e484-499e-bfa7-2d73b9f2c946.png">
-</p>
-<p align="center">(source: Ken Perlin)</p>
+
+**Live demo: https://566-hw0.tonyxtian.com**
+
+![Screenshot of the running project: a Lambert-shaded icosphere above a cube rendered with animated 3D Perlin noise](image.png)
+
+## Project Description
+
+A WebGL2 / TypeScript scene with two objects that share a camera but not a
+material. The icosphere on top uses the base code's plain Lambert shader as a
+control. The cube below it is the actual assignment: its geometry is generated
+from scratch, its surface color comes from 3D Perlin noise evaluated in the
+fragment shader, and its vertices are displaced by trigonometric functions of
+position and time in the vertex shader, so it twists and ripples continuously.
+
+Both the noise and the deformation are driven by an incrementing tick counter in
+`main.ts` that is uploaded to the shader as `u_Time` every frame.
+
+### Cube geometry
+
+`src/geometry/Cube.ts` builds the cube as **24 vertices and 36 indices** rather
+than the 8 corners the shape geometrically has. Normals are a per-vertex
+attribute and each corner is shared by three faces pointing three different
+directions, so each corner is duplicated once per face it touches. Using only 8
+vertices would force one averaged normal per corner and shade the cube like a
+lumpy sphere instead of six flat faces.
+
+### Custom fragment shader — 3D Perlin noise
+
+`src/shaders/perlin-frag.glsl` implements Perlin noise in the surflet
+formulation:
+
+- `random3` hashes a lattice point to a pseudo-random gradient using the
+  `fract(sin(dot(...)))` trick, since GLSL has no `rand()`.
+- `surflet` returns one lattice corner's contribution: the dot product of that
+  corner's random **gradient** with the vector from the corner to the sample
+  point, faded by the quintic falloff `1 - 6t^5 + 15t^4 - 10t^3`. That
+  polynomial's first and second derivatives are both zero at `t = 1`, which is
+  what keeps cell boundaries from showing as grid-aligned creases.
+- `perlin3D` sums the **8** corners of the containing cell — the 3D case, versus
+  4 corners in the 2D version from the slides.
+- `fbm` stacks 4 octaves, each at double frequency and half amplitude.
+- The FBM is then **domain warped**: a vector of Perlin noise displaces the point
+  at which the main FBM is sampled. Warping the input rather than the output is
+  what bends isotropic blobs into stretched, swirling filaments, and pushing
+  `u_Time` through the warp is what animates them.
+
+The noise value drives a three-stop color ramp built from the dat.GUI color plus
+emissive veins along the `n = 0.5` iso-surface. Because the noise is sampled at
+the **object-space** fragment position, it behaves as a solid texture carved out
+of a volume — which is why the veins run continuously across the cube's edges
+instead of stopping at each face the way 2D noise on per-face UVs would.
+
+One detail worth recording: the textbook `n * 0.5 + 0.5` remap is wrong for this
+noise. Sampled empirically, 4-octave FBM here only spans about `[-0.43, 0.43]`,
+so that remap compresses everything into `[0.30, 0.74]` and looks washed out. A
+gain of `2.0` makes the 1st-to-99th percentile fill `[0, 1]` instead.
+
+### Custom vertex shader — trigonometric deformation
+
+`src/shaders/perlin-vert.glsl` displaces every vertex through a `deform(p, t)`
+function combining two trigonometric terms:
+
+- a **twist** about the Y axis whose angle is `u_Twist * sin(1.5*p.y + 0.8*t)`.
+  A rotation is rigid, so this bends the cube without inflating it.
+- three **travelling sine waves**, one per output axis, each driven by a
+  *different* input axis (`x += sin(2.3*p.y + 1.7t)`, and so on). Cross-coupling
+  the axes is what makes the motion non-uniform — the surface shears and ripples
+  rather than merely breathing in and out, which is all you get when each axis is
+  driven by itself.
+
+Two things this shader is deliberately careful about:
+
+**The displacement is a function of position only, never of the normal.** The
+obvious implementation pushes each vertex along its normal, and on this mesh that
+tears the cube apart: each corner exists as three copies carrying three different
+face normals, so the copies travel in three different directions and every edge
+splits open. Depending only on position guarantees all three copies of a corner
+receive an identical offset and the mesh stays sealed.
+
+**Normals are recomputed to match the deformed surface.** Moving vertices while
+leaving their normals stale makes the shape move while its shading stays frozen,
+which reads as a texture sliding over a static object. There is no analytic
+normal available, so the shader takes one by finite differences: it steps a small
+distance along two directions in the original tangent plane, pushes both through
+the same deformation, and crosses the resulting edge vectors. With `amplitude`
+and `twist` both at zero this collapses back to exactly `vs_Nor`.
+
+### Interactive controls (dat.GUI)
+
+| Control | Effect |
+| --- | --- |
+| `tesselations` | Subdivision level of the Lambert icosphere |
+| `Load Scene` | Rebuilds the scene's geometry |
+| `colorR` / `colorG` / `colorB` | Sets `u_Color`, which tints both objects and drives the noise color ramp |
+| `noiseScale` | How many Perlin cells span the cube |
+| `amplitude` | Strength of the sine ripple in the vertex shader |
+| `twist` | Strength of the twist about the Y axis |
+
+### Running it locally
+
+```
+npm install
+npm run dev     # then open http://localhost:5660
+```
+
+`npm run build` type-checks with `tsc --noEmit` and bundles to `dist/`.
+
+---
+
+# Base assignment README
 
 ## Objective
 - Check that the tools and build configuration we will be using for the class works.
