@@ -11,8 +11,15 @@ export default defineConfig({
   // it's published under on GitHub Pages (https://username.github.io/repo-name/).
   base: './',
   server: {
+    host: '127.0.0.1',
     port: 5660,
+    strictPort: true,
     open: false,
+    allowedHosts: [
+      '566-hw0.tonyxtian.com',
+      'localhost',
+      '127.0.0.1'
+    ],
   },
   build: {
     outDir: 'dist',
