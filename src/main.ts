@@ -23,6 +23,7 @@ const controls = {
   color: [255, 0, 0], // RGB array
 };
 
+
 let icosphere: Icosphere;
 let square: Square;
 let cube: Cube;
