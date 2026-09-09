@@ -1,5 +1,15 @@
 # HW 0: Intro to Javascript and WebGL
 
+Charlie's Screenshots
+
+Added cube, color controls, custom animated worley noise, and custom perlin mesh deformation.
+![](red.png)
+
+![](green.png)
+
+https://charwanggg.github.io/hw00-intro-base/ 
+
+
 <p align="center">
   <img width="360" height="360" src="https://user-images.githubusercontent.com/1758825/132532354-e3a45402-e484-499e-bfa7-2d73b9f2c946.png">
 </p>

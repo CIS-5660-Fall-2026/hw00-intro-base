@@ -19,6 +19,8 @@ uniform mat4 u_ViewProj;    // The matrix that defines the camera's transformati
                             // We've written a static matrix for you to use for HW2,
                             // but in HW3 you'll have to generate one yourself
 
+uniform float u_Time; 
+
 in vec4 vs_Pos;             // The array of vertex positions passed to the shader
 
 in vec4 vs_Nor;             // The array of vertex normals passed to the shader
@@ -28,9 +30,31 @@ in vec4 vs_Col;             // The array of vertex colors passed to the shader.
 out vec4 fs_Nor;            // The array of normals that has been transformed by u_ModelInvTr. This is implicitly passed to the fragment shader.
 out vec4 fs_LightVec;       // The direction in which our virtual light lies, relative to each vertex. This is implicitly passed to the fragment shader.
 out vec4 fs_Col;            // The color of each vertex. This is implicitly passed to the fragment shader.
+out vec4 fs_Pos;            // The position of each vertex, transformed by the model matrix. This is implicitly passed to the fragment shader.
 
 const vec4 lightPos = vec4(5, 5, 3, 1); //The position of our virtual light, which is used to compute the shading of
                                         //the geometry in the fragment shader.
+
+float noise(float x) {
+    return fract(sin(x) * 43758.5453123);
+}   
+
+float Perlin1D(float x) {
+    float x0 = floor(x);
+    float x1 = x0 + 1.0;
+    float t = fract(x);
+    float fade_t = t * t * t * (t * (t * 6.0 - 15.0) + 10.0); // Fade function
+
+    float grad0 = noise(x0) * 2.0 - 1.0;
+    float grad1 = noise(x1) * 2.0 - 1.0;
+
+    float dot0 = grad0 * (x - x0);
+    float dot1 = grad1 * (x - x1); 
+
+    return mix(dot0, dot1, fade_t); // Interpolate between the two dot products
+}
+
+
 
 void main()
 {
@@ -42,12 +66,14 @@ void main()
                                                             // model matrix. This is necessary to ensure the normals remain
                                                             // perpendicular to the surface after the surface is transformed by
                                                             // the model matrix.
-
-
-    vec4 modelposition = u_Model * vs_Pos;   // Temporarily store the transformed vertex positions for use below
-
+    vec4 animatedPos = vs_Pos;
+    animatedPos.xyz *= 1.0 + Perlin1D(u_Time + vs_Pos.x * 0.5 + vs_Pos.y * 0.3 + vs_Pos.z * 0.2); // Apply a simple sine wave animation to the vertex positions
+    vec4 modelposition = u_Model * animatedPos;   // Apply a simple sine wave animation to the vertex positions
     fs_LightVec = lightPos - modelposition;  // Compute the direction in which the light source lies
-
+    fs_Pos = modelposition;                  // Pass the transformed vertex positions to the fragment shader for interpolation
+    
     gl_Position = u_ViewProj * modelposition;// gl_Position is a built-in variable of OpenGL which is
                                              // used to render the final positions of the geometry's vertices
 }
+
+
