@@ -5,6 +5,20 @@
 </p>
 <p align="center">(source: Ken Perlin)</p>
 
+## My Implementation
+
+![](cube.png)
+
+[Live demo link](https://mmelkumyan.github.io/hw00-intro-base/)
+
+Implements:
+- Simple Cube class.
+- Bouncy vertex shader based on this [DESMOS graph](https://www.desmos.com/calculator/scdv7rni5h).
+- FBM noise shader that changes intensity based on the vertex bounce.
+
+
+# Instructions
+
 ## Objective
 - Check that the tools and build configuration we will be using for the class works.
 - Start learning Typescript and WebGL2
