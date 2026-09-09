@@ -24,6 +24,8 @@ const controls = {
   colorG: 0,
   colorB: 0,
   noiseScale: 2.0,
+  amplitude: 0.15,
+  twist: 0.5,
 };
 
 let icosphere: Icosphere;
@@ -60,6 +62,8 @@ function main() {
   gui.add(controls, 'colorG', 0, 255).step(1);
   gui.add(controls, 'colorB', 0, 255).step(1);
   gui.add(controls, 'noiseScale', 0.5, 8).step(0.1);
+  gui.add(controls, 'amplitude', 0, 0.5).step(0.01);
+  gui.add(controls, 'twist', 0, 2).step(0.05);
 
   // get canvas and webgl context
   const canvas = <HTMLCanvasElement> document.getElementById('canvas');
@@ -116,6 +120,8 @@ function main() {
     time++;
     perlin.setTime(time);
     perlin.setNoiseScale(controls.noiseScale);
+    perlin.setAmplitude(controls.amplitude);
+    perlin.setTwist(controls.twist);
     renderer.render(camera, perlin, [
       cube,
     ], color);

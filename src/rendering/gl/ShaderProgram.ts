@@ -31,6 +31,8 @@ class ShaderProgram {
   unifColor: WebGLUniformLocation;
   unifTime: WebGLUniformLocation;
   unifNoiseScale: WebGLUniformLocation;
+  unifAmplitude: WebGLUniformLocation;
+  unifTwist: WebGLUniformLocation;
 
   constructor(shaders: Array<Shader>) {
     this.prog = gl.createProgram();
@@ -52,6 +54,8 @@ class ShaderProgram {
     this.unifColor      = gl.getUniformLocation(this.prog, "u_Color");
     this.unifTime       = gl.getUniformLocation(this.prog, "u_Time");
     this.unifNoiseScale = gl.getUniformLocation(this.prog, "u_NoiseScale");
+    this.unifAmplitude  = gl.getUniformLocation(this.prog, "u_Amplitude");
+    this.unifTwist      = gl.getUniformLocation(this.prog, "u_Twist");
   }
 
   use() {
@@ -104,6 +108,22 @@ class ShaderProgram {
     this.use();
     if (this.unifNoiseScale !== -1) {
       gl.uniform1f(this.unifNoiseScale, s);
+    }
+  }
+
+  // Strength of the sine ripple in the deforming vertex shader
+  setAmplitude(a: number) {
+    this.use();
+    if (this.unifAmplitude !== -1) {
+      gl.uniform1f(this.unifAmplitude, a);
+    }
+  }
+
+  // Strength of the twist about the Y axis in the deforming vertex shader
+  setTwist(t: number) {
+    this.use();
+    if (this.unifTwist !== -1) {
+      gl.uniform1f(this.unifTwist, t);
     }
   }
 
