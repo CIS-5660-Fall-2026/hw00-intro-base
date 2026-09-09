@@ -18,9 +18,52 @@ uniform vec4 u_Color; // The color with which to render this instance of geometr
 in vec4 fs_Nor;
 in vec4 fs_LightVec;
 in vec4 fs_Col;
+in vec4 fs_Pos;
 
 out vec4 out_Col; // This is the final output color that you will see on your
                   // screen for the pixel that is currently being processed.
+
+
+
+float noise(vec3 st) {
+    return fract(sin(dot(st.xyz, vec3(12.9898, 78.233, 151.718))) * 43758.5453123);
+}   
+vec3 RandomPointInCell(vec3 st, float cellSize) {
+    vec3 cell = floor(st / cellSize);
+    vec3 localPos = fract(st / cellSize);
+    float randomOffsetX = noise(cell + vec3(1.0, 0.0, 0.0));
+    float randomOffsetY = noise(cell + vec3(0.0, 1.0, 0.0));
+    float randomOffsetZ = noise(cell + vec3(0.0, 0.0, 1.0));
+    return vec3(randomOffsetX, randomOffsetY, randomOffsetZ) * cellSize;
+}
+
+
+float worleyNoise(vec3 p) {
+    float cellSize = 1.0;
+
+    vec3 scaledPosition = p / cellSize;
+    vec3 baseCell = floor(scaledPosition);
+    vec3 localPosition = fract(scaledPosition);
+
+    float minDist = 999.0;
+
+    for (int x = -1; x <= 1; x++) {
+        for (int y = -1; y <= 1; y++) {
+            for (int z = -1; z <= 1; z++) {
+                vec3 neighbor = vec3(float(x), float(y), float(z));
+                vec3 cell = baseCell + neighbor;
+
+                vec3 featurePoint =
+                    neighbor +  RandomPointInCell(cell, cellSize);
+
+                float dist = length(localPosition - featurePoint);
+                minDist = min(minDist, dist);
+            }
+        }
+    }
+
+    return minDist;
+}
 
 void main()
 {
@@ -39,5 +82,8 @@ void main()
                                                             //lit by our point light are not completely black.
 
         // Compute final shaded color
+        diffuseColor.rgb *= worleyNoise(fs_Pos.xyz);
         out_Col = vec4(diffuseColor.rgb * lightIntensity, diffuseColor.a);
 }
+
+
